@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenX Shop Display</title>
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI', sans-serif;
+  background-image:url('LOGO.jpg');
+  background-size:cover;
+  background-attachment:fixed;
+  background-repeat:no-repeat;
+  color:white;
+  animation: fadeIn 0.6s ease-in;
+  position:relative;
+}
+
+body::before{
+  content:'';
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.6);
+  pointer-events:none;
+  z-index:-1;
+}
+
+@keyframes fadeIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:18px;
+  background:#111827;
+  font-size:22px;
+  font-weight:bold;
+  letter-spacing:1px;
+  animation: slideDown 0.6s ease-in-out;
+}
+
+@keyframes slideDown{
+  from{transform:translateY(-20px);opacity:0}
+  to{transform:translateY(0);opacity:1}
+}
+
+/* SEARCH */
+.searchBox{
+  display:flex;
+  justify-content:center;
+  padding:10px;
+}
+
+.searchBox input{
+  width:90%;
+  max-width:420px;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  outline:none;
+  background:#1e293b;
+  color:white;
+  transition:0.3s;
+}
+
+.searchBox input:focus{
+  box-shadow:0 0 10px #22c55e;
+}
+
+/* FILTERS */
+.filters{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:center;
+  padding:10px;
+}
+
+.filters button{
+  padding:7px 12px;
+  border:none;
+  border-radius:20px;
+  cursor:pointer;
+  background:#1e293b;
+  color:white;
+  font-size:12px;
+  transition:0.3s;
+}
+
+.filters button:hover{
+  transform:scale(1.05);
+}
+
+.filters button.active{
+  background:#22c55e;
+  color:black;
+  font-weight:bold;
+}
+
+/* GRID */
+.container{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+  max-width:1100px;
+  margin:auto;
+  padding:10px 15px;
+}
+
+/* CARD */
+.card{
+  background:#1e293b;
+  padding:12px;
+  border-radius:14px;
+  box-shadow:0 0 0 rgba(0,0,0,0);
+  transition:0.3s;
+  animation: popIn 0.4s ease-in;
+}
+
+@keyframes popIn{
+  from{transform:scale(0.9);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+
+.card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 10px 20px rgba(0,0,0,0.5);
+}
+
+.card img{
+  width:100%;
+  height:140px;
+  object-fit:cover;
+  border-radius:10px;
+  transition:0.3s;
+}
+
+.card img:hover{
+  transform:scale(1.03);
+}
+
+.price{
+  color:#22c55e;
+  font-weight:bold;
+}
+
+.stock{
+  font-size:12px;
+  color:#94a3b8;
+}
+
+.low{
+  color:#f87171;
+  font-weight:bold;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink{
+  50%{opacity:0.5}
+}
+
+/* BUTTON */
+.buyBtn{
+  width:100%;
+  margin-top:8px;
+  padding:8px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  background:#22c55e;
+  font-weight:bold;
+  transition:0.3s;
+}
+
+.buyBtn:hover{
+  background:#16a34a;
+  transform:scale(1.02);
+}
+
+.buyBtn:disabled{
+  background:#374151;
+  cursor:not-allowed;
+}
+
+/* MODAL */
+.modal{
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.7);
+  justify-content:center;
+  align-items:center;
+  animation: fadeIn 0.3s ease-in;
+}
+
+.modal-box{
+  background:#1e293b;
+  padding:20px;
+  border-radius:12px;
+  text-align:center;
+  width:280px;
+  animation: popIn 0.3s ease-in;
+}
+
+.modal-box button{
+  margin:5px;
+  padding:8px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">🔥 GEN-X REPAIR SHOP</div>
+
+<!-- SEARCH -->
+<div class="searchBox">
+  <input id="searchInput" onkeyup="render()" placeholder="Search product...">
+</div>
+
+<div class="filters" id="filters"></div>
+
+<div id="shop"></div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3>Confirm Purchase?</h3>
+    <p id="txt"></p>
+
+    <button onclick="confirmBuy()" style="background:#22c55e;">YES</button>
+    <button onclick="closeModal()" style="background:#ef4444;color:white;">NO</button>
+  </div>
+</div>
+
+<script>
+
+let products = [];
+let currentFilter = "ALL";
+let selectedId = null;
+
+const categories = [
+  "ALL","Oppo","Vivo","Samsung","Realme","Tecno",
+  "Huawei","iPhone","Infinix","Redmi","Itel",
+  "Battery","Flex","Sub Board"
+];
+
+/* BACK BUTTON */
+function goBack(){
+  window.history.back();
+}
+
+/* LOAD */
+function load(){
+  products = JSON.parse(localStorage.getItem("products")) || [];
+  renderFilters();
+  render();
+}
+
+/* SAVE */
+function save(){
+  localStorage.setItem("products", JSON.stringify(products));
+}
+
+/* FILTERS */
+function renderFilters(){
+  document.getElementById("filters").innerHTML =
+    categories.map(cat=>`
+      <button class="${currentFilter===cat?'active':''}"
+        onclick="setFilter('${cat}')">
+        ${cat}
+      </button>
+    `).join("");
+}
+
+function setFilter(cat){
+  currentFilter = cat;
+  renderFilters();
+  render();
+}
+
+/* FILTER + SEARCH */
+function getFiltered(){
+
+  let search = document.getElementById("searchInput").value.toLowerCase();
+
+  return products.filter(p=>{
+    let matchCat = currentFilter==="ALL" || p.category===currentFilter;
+    let matchSearch = p.name.toLowerCase().includes(search);
+    return matchCat && matchSearch;
+  });
+}
+
+/* BUY */
+function buy(id){
+  selectedId = id;
+
+  let p = products.find(x=>x.id===id);
+
+  document.getElementById("txt").innerText =
+    `${p.name} - ₱${p.price}`;
+
+  document.getElementById("modal").style.display="flex";
+}
+
+/* CONFIRM BUY */
+function confirmBuy(){
+
+  let p = products.find(x=>x.id===selectedId);
+
+  if(!p){
+    closeModal();
+    return;
+  }
+
+  if(p.stock <= 0){
+    alert("Out of stock");
+    closeModal();
+    return;
+  }
+
+  p.stock -= 1;
+
+  let sales = JSON.parse(localStorage.getItem("sales")) || [];
+
+  sales.push({
+    amount: p.price,
+    date: new Date()
+  });
+
+  localStorage.setItem("sales", JSON.stringify(sales));
+  localStorage.setItem("products", JSON.stringify(products));
+
+  closeModal();
+  render();
+
+  window.dispatchEvent(new Event("storage"));
+
+  if(p.stock <= 2 && p.stock > 0){
+    alert("⚠ LOW STOCK: " + p.name);
+  }
+}
+
+/* CLOSE */
+function closeModal(){
+  document.getElementById("modal").style.display="none";
+}
+
+/* RENDER */
+function render(){
+
+  let list = getFiltered();
+
+  let shop = document.getElementById("shop");
+
+  if(list.length === 0){
+    shop.innerHTML = `<div style="text-align:center;color:#94a3b8;">No products found</div>`;
+    return;
+  }
+
+  shop.innerHTML = `
+    <div class="container">
+      ${list.map(p=>{
+
+        let warn = "";
+
+        if(p.stock === 2){
+          warn = `<p class="low">⚠ 2 STOCK LEFT</p>`;
+        }
+        else if(p.stock === 1){
+          warn = `<p class="low">🚨 CRITICAL (1 LEFT)</p>`;
+        }
+        else if(p.stock <= 0){
+          warn = `<p class="low">OUT OF STOCK</p>`;
+        }
+
+        return `
+        <div class="card">
+          ${p.image ? `<img src="${p.image}">` : ""}
+          <h4>${p.name}</h4>
+          <p class="price">₱${p.price}</p>
+          <p class="stock">Stock: ${p.stock}</p>
+
+          ${warn}
+
+          <button class="buyBtn"
+            onclick="buy(${p.id})"
+            ${p.stock<=0?'disabled':''}>
+            BUY
+          </button>
+        </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+/* AUTO SYNC */
+window.addEventListener("storage", e=>{
+  if(e.key==="products"){
+    load();
+  }
+});
+
+load();
+
+</script>
+
+</body>
+</html>

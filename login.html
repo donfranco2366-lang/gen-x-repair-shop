@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    animation: fadeIn 1.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.1)"/><circle cx="10" cy="50" r="0.5" fill="rgba(255,255,255,0.1)"/><circle cx="90" cy="30" r="0.5" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    pointer-events: none;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:scale(0.95) translateY(20px);}
+    to{opacity:1; transform:scale(1) translateY(0);}
+}
+
+.box{
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    padding: 40px;
+    width: 380px;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1), 0 0 0 1px rgba(255,255,255,0.2);
+    position: relative;
+    animation: slideUp 0.8s ease;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+@keyframes slideUp{
+    from{opacity:0; transform:translateY(30px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+.box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 20px 20px 0 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.brand-circle {
+    height: 42px;
+    width: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-weight: 800;
+    font-size: 18px;
+    box-shadow: 0 10px 20px rgba(102, 126, 234, 0.25);
+}
+
+.brand-text {
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 14px;
+    color: #555;
+    font-weight: 700;
+}
+
+h2{
+    text-align: center;
+    margin-bottom: 30px;
+    color: #333;
+    font-size: 28px;
+    font-weight: 600;
+    position: relative;
+}
+
+h2::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 3px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 2px;
+}
+
+input{
+    width: 100%;
+    padding: 15px 20px;
+    margin: 10px 0 20px 0;
+    border: 2px solid #e1e5e9;
+    border-radius: 12px;
+    outline: none;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.8);
+    box-sizing: border-box;
+}
+
+input:focus{
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    background: white;
+}
+
+input::placeholder{
+    color: #adb5bd;
+    font-weight: 400;
+}
+
+.input-group{
+    position: relative;
+}
+
+.toggle{
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 14px;
+    color: #667eea;
+    font-weight: 500;
+    user-select: none;
+    transition: color 0.3s ease;
+}
+
+.toggle:hover{
+    color: #764ba2;
+}
+
+button{
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+    position: relative;
+    overflow: hidden;
+}
+
+button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+button:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+}
+
+button:hover::before {
+    left: 100%;
+}
+
+button:active{
+    transform: translateY(0);
+}
+
+.error{
+    color: #e74c3c;
+    font-size: 14px;
+    text-align: center;
+    margin-top: 15px;
+    font-weight: 500;
+    animation: shake 0.5s ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+a{
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+a:hover{
+    color: #764ba2;
+    text-decoration: underline;
+}
+
+.register-link {
+    text-align: center;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #e1e5e9;
+    color: #666;
+}
+
+.register-link a {
+    color: #667eea;
+    font-weight: 600;
+}
+
+/* Success message */
+.success {
+    color: #27ae60;
+    font-size: 14px;
+    text-align: center;
+    margin-top: 15px;
+    font-weight: 500;
+    animation: bounceIn 0.6s ease;
+}
+
+@keyframes bounceIn {
+    0% { opacity: 0; transform: scale(0.3); }
+    50% { opacity: 1; transform: scale(1.05); }
+    70% { transform: scale(0.9); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+/* Loading animation */
+.loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255,255,255,.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: spin 1s ease-in-out infinite;
+    margin-right: 10px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+    <div class="brand">
+        <div class="brand-circle">GX</div>
+        <div class="brand-text">GEN-X Inventory</div>
+    </div>
+
+    <h2>🔐 Login</h2>
+
+    <form onsubmit="login(); return false;">
+        <input type="text" id="user" placeholder="👤 Username" required>
+
+        <div class="input-group">
+            <input type="password" id="pass" placeholder="🔒 Password" required>
+            <span class="toggle" onclick="togglePass()">Show</span>
+        </div>
+
+        <button type="submit" id="loginBtn">
+            <span id="btnText">Login</span>
+        </button>
+    </form>
+
+    <div id="message"></div>
+
+    <div class="register-link">
+        <p>Don't have an account? <a href="register.html">Register here</a></p>
+    </div>
+</div>
+
+<script>
+function togglePass(){
+    let input = document.getElementById("pass");
+    let btn = document.querySelector(".toggle");
+
+    if(input.type === "password"){
+        input.type = "text";
+        btn.innerText = "Hide";
+    } else {
+        input.type = "password";
+        btn.innerText = "Show";
+    }
+}
+
+function login(){
+    let user = document.getElementById("user").value.trim();
+    let pass = document.getElementById("pass").value;
+    let btn = document.getElementById("loginBtn");
+    let btnText = document.getElementById("btnText");
+    let message = document.getElementById("message");
+
+    // Clear previous messages
+    message.innerHTML = "";
+    message.className = "";
+
+    // Show loading state
+    btn.disabled = true;
+    btnText.innerHTML = '<span class="loading"></span>Logging in...';
+
+    // Simulate processing time
+    setTimeout(() => {
+        let data = JSON.parse(localStorage.getItem("account"));
+
+        if(!data){
+            showMessage("No account found! Please register first.", "error");
+            resetButton();
+            return;
+        }
+
+        if(user === data.user && pass === data.pass){
+            // Success animation
+            btnText.innerHTML = "✅ Success!";
+            btn.style.background = "linear-gradient(135deg, #27ae60 0%, #2ecc71 100%)";
+
+            // Set login session
+            localStorage.setItem('userLoggedIn', 'true');
+
+            // Redirect after success animation
+            setTimeout(() => {
+                window.location.href = "admin.html";
+            }, 1000);
+        } else {
+            showMessage("Invalid username or password!", "error");
+            resetButton();
+        }
+    }, 800);
+}
+
+function showMessage(text, type) {
+    let message = document.getElementById("message");
+    message.innerHTML = text;
+    message.className = type;
+}
+
+function resetButton() {
+    let btn = document.getElementById("loginBtn");
+    let btnText = document.getElementById("btnText");
+
+    btn.disabled = false;
+    btnText.innerHTML = "Login";
+    btn.style.background = "linear-gradient(135deg, #667eea 0%, #764ba2 100%)";
+}
+</script>
+
+</body>
+</html>
